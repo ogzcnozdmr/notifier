@@ -1,0 +1,47 @@
+{
+    "name": "ogzcnozdmr/notifier",
+    "description": "Laravel client for a self-hosted notification service.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": [
+        "laravel",
+        "notifications",
+        "alerts"
+    ],
+    "require": {
+        "php": "^8.4",
+        "laravel/framework": "^13.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Ogzcnozdmr\\Notifier\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Ogzcnozdmr\\Notifier\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Ogzcnozdmr\\Notifier\\NotifierServiceProvider"
+            ],
+            "aliases": {
+                "Notifier": "Ogzcnozdmr\\Notifier\\Facades\\Notifier"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
