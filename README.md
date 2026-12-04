@@ -76,6 +76,19 @@ php artisan notifier:test
 php artisan notifier:test telegram mail
 ```
 
+### Buttons
+
+Telegram messages can carry inline buttons. Each button sends `<notification id>:<action id>` as callback data; other channels ignore them.
+
+```php
+Notifier::warning('Refund requested', 'Order #1234, 250 TL')
+    ->actions(['approve' => 'Onayla', 'reject' => 'Reddet'])
+    ->callbackUrl('https://shop.example.com/webhooks/refunds')
+    ->send();
+```
+
+Action ids may contain letters, digits, `-` and `_` (up to 20 characters); labels are cut at 30 characters. The callback URL is passed to the notification service, which handles the button presses. When sending directly, `Telegram::api()` calls any Bot API method, for example `answerCallbackQuery`.
+
 ## Using a notification service
 
 When `NOTIFIER_URL` and `NOTIFIER_KEY` are set, notifications are posted to that service instead and it decides where they go.

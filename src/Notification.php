@@ -24,6 +24,11 @@ final class Notification
 
     public ?array $exception = null;
 
+    /** @var list<array{id: string, label: string}> */
+    public array $actions = [];
+
+    public ?string $callbackUrl = null;
+
     // Name of the application the notification came from, shown instead of app.name.
     public ?string $source = null;
 
@@ -50,7 +55,26 @@ final class Notification
             'environment' => $this->environment === null ? null : mb_substr($this->environment, 0, 50),
             'occurred_at' => $this->occurredAt,
             'exception' => $this->exception,
+            'actions' => $this->normalizedActions(),
+            'callback_url' => $this->callbackUrl === null ? null : mb_substr($this->callbackUrl, 0, 2000),
         ], fn ($value) => $value !== null && $value !== []);
+    }
+
+    /** @return list<array{id: string, label: string}> */
+    public function normalizedActions(): array
+    {
+        $actions = [];
+
+        foreach ($this->actions as $action) {
+            $id = (string) ($action['id'] ?? '');
+            $label = trim((string) ($action['label'] ?? ''));
+
+            if (preg_match('/^[A-Za-z0-9_-]{1,20}$/', $id) && $label !== '') {
+                $actions[] = ['id' => $id, 'label' => mb_substr($label, 0, 30)];
+            }
+        }
+
+        return $actions;
     }
 
     private function normalizedContext(): array

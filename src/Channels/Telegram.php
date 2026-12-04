@@ -36,7 +36,18 @@ class Telegram extends Channel
             }
         }
 
-        return $this->post($text, 'HTML');
+        return $this->post($text, 'HTML', $this->keyboard($notification));
+    }
+
+    public function api(string $method, array $params = []): array
+    {
+        try {
+            $json = $this->http()->post("https://api.telegram.org/bot{$this->token}/{$method}", $params)->json();
+
+            return is_array($json) ? $json : ['ok' => false, 'description' => 'Invalid response'];
+        } catch (Throwable $e) {
+            return ['ok' => false, 'description' => $e->getMessage()];
+        }
     }
 
     public function sendText(string $text, ?string $parseMode = null): Result
@@ -48,7 +59,22 @@ class Telegram extends Channel
         }
     }
 
-    private function post(string $text, ?string $parseMode): Result
+    private function keyboard(Notification $notification): ?array
+    {
+        $buttons = [];
+
+        foreach ($notification->normalizedActions() as $action) {
+            $data = $notification->id.':'.$action['id'];
+
+            if (strlen($data) <= 64) {
+                $buttons[] = ['text' => $action['label'], 'callback_data' => $data];
+            }
+        }
+
+        return $buttons === [] ? null : ['inline_keyboard' => [$buttons]];
+    }
+
+    private function post(string $text, ?string $parseMode, ?array $replyMarkup = null): Result
     {
         $result = new Result(Outcome::Rejected, message: 'no chat id');
 
@@ -61,6 +87,7 @@ class Telegram extends Channel
                     'text' => $text,
                     'parse_mode' => $parseMode,
                     'link_preview_options' => ['is_disabled' => true],
+                    'reply_markup' => $replyMarkup,
                 ]),
             ));
 

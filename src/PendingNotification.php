@@ -44,6 +44,25 @@ final class PendingNotification
         return $this;
     }
 
+    /** @param  array<string, string>  $actions  Action id => button label. */
+    public function actions(array $actions): static
+    {
+        $this->notification->actions = array_map(
+            fn ($id, $label) => ['id' => (string) $id, 'label' => (string) $label],
+            array_keys($actions),
+            $actions,
+        );
+
+        return $this;
+    }
+
+    public function callbackUrl(?string $url): static
+    {
+        $this->notification->callbackUrl = $url;
+
+        return $this;
+    }
+
     public function notification(): Notification
     {
         return $this->notification;
