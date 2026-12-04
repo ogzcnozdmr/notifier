@@ -11,9 +11,25 @@ final class Text
         return '['.strtoupper($notification->level->value).'] '.$notification->title;
     }
 
-    public static function details(Notification $notification, int $frames = 5): string
+    /** A body may mark words as bold with **double asterisks**; channels that can show bold do, the rest drop the marks. */
+    private const BOLD = '/\*\*(?=\S)(.+?)(?<=\S)\*\*/u';
+
+    /** The text without bold marks. */
+    public static function plain(?string $text): ?string
     {
-        $blocks = [$notification->body];
+        return $text === null ? null : preg_replace(self::BOLD, '$1', $text);
+    }
+
+    /** The text with bold marks replaced by the channel's own bold syntax. */
+    public static function bold(string $text, string $open, string $close): string
+    {
+        return (string) preg_replace(self::BOLD, $open.'$1'.$close, $text);
+    }
+
+    /** @param  bool  $markup  keep the **bold** marks of the body (for channels that turn them into real bold) */
+    public static function details(Notification $notification, int $frames = 5, bool $markup = false): string
+    {
+        $blocks = [$markup ? $notification->body : self::plain($notification->body)];
 
         $context = [];
 

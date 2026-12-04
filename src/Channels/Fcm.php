@@ -7,6 +7,7 @@ use Illuminate\Support\Str;
 use Ogzcnozdmr\Notifier\Notification;
 use Ogzcnozdmr\Notifier\Outcome;
 use Ogzcnozdmr\Notifier\Result;
+use Ogzcnozdmr\Notifier\Text;
 use RuntimeException;
 
 class Fcm extends Channel
@@ -46,7 +47,7 @@ class Fcm extends Channel
                 ['message' => $target + [
                     'notification' => array_filter([
                         'title' => Str::limit($notification->title, 150),
-                        'body' => $notification->body === null ? null : Str::limit($notification->body, 1000),
+                        'body' => $notification->body === null ? null : Str::limit(Text::plain($notification->body), 1000),
                     ]),
                     'data' => array_filter([
                         'id' => $notification->id,

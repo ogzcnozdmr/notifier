@@ -11,6 +11,7 @@ use Ogzcnozdmr\Notifier\Channels\Discord;
 use Ogzcnozdmr\Notifier\Channels\Mail;
 use Ogzcnozdmr\Notifier\Channels\Slack;
 use Ogzcnozdmr\Notifier\Channels\Telegram;
+use Ogzcnozdmr\Notifier\Text;
 use Ogzcnozdmr\Notifier\Channels\Webhook;
 use Ogzcnozdmr\Notifier\Channels\WhatsApp;
 use Ogzcnozdmr\Notifier\Facades\Notifier;
@@ -46,6 +47,25 @@ class ChannelsTest extends TestCase
             && $request['parse_mode'] === 'HTML'
             && str_starts_with($request['text'], '<b>[WARNING] Backup &lt;done&gt;</b>')
             && str_contains($request['text'], 'All &amp; good'));
+    }
+
+
+    public function test_bold_marks_in_the_body_become_real_bold_on_telegram_and_vanish_elsewhere(): void
+    {
+        Http::fake(['*' => Http::response(['ok' => true])]);
+        $body = "**Ad:** Ayşe <Y>\n**Telefon:** 0532\n2 ** 3 ** 4 ve tek **yıldız";
+
+        (new Telegram('123:ABC', 10))->send('Form', $body, Level::Info);
+
+        Http::assertSent(fn (Request $request) => $request['parse_mode'] === 'HTML'
+            && str_contains($request['text'], "<b>Ad:</b> Ayşe &lt;Y&gt;\n<b>Telefon:</b> 0532\n2 ** 3 ** 4 ve tek **yıldız"));
+
+        $notification = new Notification(Level::Info, 'Form');
+        $notification->body = $body;
+        $this->assertStringStartsWith("Ad: Ayşe <Y>\nTelefon: 0532\n2 ** 3 ** 4", Text::details($notification));
+        $this->assertStringStartsWith('**Ad:** Ayşe', Text::details($notification, markup: true));
+        $this->assertSame('*Ad:* Ayşe', Text::bold('**Ad:** Ayşe', '*', '*'));
+        $this->assertNull(Text::plain(null));
     }
 
     public function test_a_failed_standalone_send_returns_false(): void

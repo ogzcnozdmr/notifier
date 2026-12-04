@@ -35,7 +35,7 @@ $telegram->send('Backup finished', '42 GB in 6 minutes');
 | `Webhook` | `url, secret = null, headers = []` |
 | `Database` | `table = 'notifier_notifications', connection = null` |
 
-`Mail` uses the mailers of the application. `WhatsApp` uses the Meta Cloud API; outside the 24 hour conversation window a template with two body parameters (title, details) is required. `Fcm` takes the service account JSON as an array or a file path. `Webhook` signs the body when a secret is given: `X-Notifier-Signature` is `sha256=` followed by the HMAC of `timestamp.body`.
+A body may mark words as bold with `**double asterisks**`: Telegram, Slack and Discord show them bold, every other channel (mail, SMS, WhatsApp, push) drops the marks. `Mail` uses the mailers of the application. `WhatsApp` uses the Meta Cloud API; outside the 24 hour conversation window a template with two body parameters (title, details) is required. `Fcm` takes the service account JSON as an array or a file path. `Webhook` signs the body when a secret is given: `X-Notifier-Signature` is `sha256=` followed by the HMAC of `timestamp.body`.
 
 ## Using the facade
 

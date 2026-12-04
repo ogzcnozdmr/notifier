@@ -19,7 +19,7 @@ class Discord extends Channel
     protected function deliver(Notification $notification): Result
     {
         return Result::fromResponse($this->http()->post($this->webhookUrl, [
-            'content' => Str::limit(trim('**'.Text::heading($notification)."**\n\n".Text::details($notification)), 1990),
+            'content' => Str::limit(trim('**'.Text::heading($notification)."**\n\n".Text::details($notification, markup: true)), 1990),
         ]));
     }
 }

@@ -18,7 +18,7 @@ class Slack extends Channel
     protected function deliver(Notification $notification): Result
     {
         return Result::fromResponse($this->http()->post($this->webhookUrl, [
-            'text' => trim('*'.Text::heading($notification)."*\n\n".Text::details($notification)),
+            'text' => trim('*'.Text::heading($notification)."*\n\n".Text::bold(Text::details($notification, markup: true), '*', '*')),
         ]));
     }
 }

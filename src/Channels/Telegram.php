@@ -25,11 +25,11 @@ class Telegram extends Channel
     protected function deliver(Notification $notification): Result
     {
         $heading = '<b>'.e(Text::heading($notification), false).'</b>';
-        $details = Text::details($notification);
+        $details = Text::details($notification, markup: true);
 
         foreach ([3000, 1500, 600, 0] as $limit) {
             $part = Str::limit($details, $limit);
-            $text = $part === '' || $limit === 0 ? $heading : $heading."\n\n".e($part, false);
+            $text = $part === '' || $limit === 0 ? $heading : $heading."\n\n".Text::bold(e($part, false), '<b>', '</b>');
 
             if (mb_strlen($text) <= 4096) {
                 break;

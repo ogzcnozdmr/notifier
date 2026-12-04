@@ -10,7 +10,7 @@ abstract class Sms extends Channel
 {
     protected function text(Notification $notification): string
     {
-        return Str::limit(trim(Text::heading($notification)."\n".$notification->body), 300);
+        return Str::limit(trim(Text::heading($notification)."\n".Text::plain($notification->body)), 300);
     }
 
     /** @return list<string> */
